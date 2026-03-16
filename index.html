@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kofi Cafe & Resto - Professional Order</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        body { font-family: 'Poppins', sans-serif; background-color: #fcfaf8; }
+        .cart-badge { position: absolute; top: -5px; right: -10px; background: #ef4444; color: white; border-radius: 50%; padding: 2px 6px; font-size: 10px; font-weight: bold; }
+        .product-card:hover img { transform: scale(1.05); }
+    </style>
+</head>
+<body class="pb-10">
+
+    <nav class="bg-amber-900 text-white p-4 sticky top-0 z-50 shadow-md">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <i class="fas fa-mug-hot text-amber-400 text-2xl"></i>
+                <h1 class="text-xl font-bold tracking-tight">KOFI <span class="text-amber-400">CAFE ARI HERMAWAN</span></h1>
+            </div>
+            <button onclick="toggleCart()" class="relative p-2 hover:bg-amber-800 rounded-full transition">
+                <i class="fas fa-shopping-bag text-2xl"></i>
+                <span id="cart-count" class="cart-badge">0</span>
+            </button>
+        </div>
+    </nav>
+
+    <header class="bg-amber-800 text-white py-12 px-4 text-center mb-8 bg-[url('https://www.transparenttextures.com/patterns/dark-matter.png')]">
+        <h2 class="text-3xl font-bold mb-2">Nikmati Kopi Terbaik Hari Ini</h2>
+        <p class="text-amber-200 opacity-90">Pesan dari rumah, kami kirimkan kesegaran ke pintu Anda.</p>
+    </header>
+
+    <main class="container mx-auto px-4">
+        <div class="flex items-center justify-between mb-6 border-b pb-2">
+            <h3 class="text-xl font-bold text-gray-800">Menu Spesial</h3>
+            <span class="text-sm text-gray-500">Pilih & Tambahkan Catatan</span>
+        </div>
+        
+        <div id="product-list" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            </div>
+    </main>
+
+    <div id="cart-modal" class="fixed inset-0 bg-black/60 hidden z-[60] flex justify-end transition-all">
+        <div class="bg-white w-full max-w-md h-full shadow-2xl flex flex-col">
+            <div class="p-4 border-b flex justify-between items-center bg-gray-50">
+                <h3 class="text-lg font-bold flex items-center gap-2">
+                    <i class="fas fa-shopping-cart text-amber-700"></i> Detail Pesanan
+                </h3>
+                <button onclick="toggleCart()" class="text-gray-400 hover:text-red-500 text-2xl">&times;</button>
+            </div>
+
+            <div id="cart-items" class="flex-1 overflow-y-auto p-4 space-y-4">
+                </div>
+
+            <div class="p-6 border-t bg-gray-50 shadow-[0_-4px_10px_rgba(0,0,0,0.05)]">
+                <div class="flex justify-between font-bold text-xl mb-4 text-amber-900">
+                    <span>Total Bayar:</span>
+                    <span id="cart-total">Rp 0</span>
+                </div>
+
+                <div class="space-y-3">
+                    <input type="text" id="buyer-name" placeholder="Nama Anda" class="w-full border p-3 rounded-lg focus:ring-2 focus:ring-amber-500 outline-none shadow-sm">
+                    <textarea id="buyer-address" placeholder="Alamat Lengkap & No. Meja/Rumah" class="w-full border p-3 rounded-lg h-20 focus:ring-2 focus:ring-amber-500 outline-none shadow-sm"></textarea>
+                    
+                    <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Metode Pembayaran</label>
+                    <select id="pay-method" class="w-full border p-3 rounded-lg focus:ring-2 focus:ring-amber-500 outline-none shadow-sm cursor-pointer" onchange="toggleBankInfo()">
+                        <option value="cod">💵 Bayar di Tempat (COD)</option>
+                        <option value="transfer">🏦 Transfer Bank (Manual)</option>
+                    </select>
+
+                    <div id="bank-info" class="hidden bg-amber-100 p-4 rounded-lg border border-amber-200 text-sm">
+                        <p class="font-bold text-amber-900">Rekening Pembayaran:</p>
+                        <p class="text-gray-700">Bank BCA: <span class="font-mono font-bold">1234-567-890</span></p>
+                        <p class="text-gray-700">NO DANA: <span class="font-mono font-bold">082114920148</span></p>
+                        <p class="text-gray-700">A/N: <span class="font-bold">KOFI CAFE INDONESIA</span></p>
+                    </div>
+
+                    <button onclick="checkoutWhatsApp()" class="w-full bg-green-600 text-white py-4 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-green-700 transition-all shadow-lg active:scale-95">
+                        <i class="fab fa-whatsapp text-2xl"></i> PESAN SEKARANG
+                    </button>
+                    <p class="text-[10px] text-center text-gray-400 italic mt-2">*Tambahkan catatan pada item di keranjang sebelum pesan</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="mt-20 py-10 border-t text-center text-gray-400 text-sm">
+        <p>&copy; 2026 Kofi Cafe & Resto. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        // DATA PRODUK DENGAN LINK UNSPLASH YANG STABIL
+        const products = [
+    { id: 1, name: "Kopi Gula Aren", price: 18000, img: "323.png", desc: "Kopi susu gula aren segar" },
+    { id: 2, name: "Latte Art", price: 25000, img: "latte.jpg", desc: "Espresso & steamed milk" },
+    { id: 3, name: "Croissant Almond", price: 22000, img: "Almond.jpg", desc: "Pastry renyah tabur almond" },
+    { id: 4, name: "Red Velvet Cake", price: 28000, img: "OIP.jpg", desc: "Kue lembut manis nikmat" },
+    { id: 5, name: "Americano Ice", price: 15000, img: "AMERICANO.jpg", desc: "Kopi hitam dingin murni" },
+    { id: 6, name: "Kentang Goreng", price: 15000, img: "kentang.jpg", desc: "Camilan gurih teman ngopi" }
+];
+
+        let cart = [];
+
+        function renderProducts() {
+            const container = document.getElementById('product-list');
+            container.innerHTML = products.map(p => `
+                <div class="product-card bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden transition-all duration-300">
+                    <div class="relative overflow-hidden">
+                        <img src="${p.img}" class="w-full h-40 object-cover transition-all duration-500" alt="${p.name}">
+                        <div class="absolute top-2 right-2 bg-white/90 backdrop-blur px-2 py-1 rounded-lg shadow text-xs font-bold text-amber-800">
+                            Rp ${p.price.toLocaleString()}
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <h4 class="font-bold text-gray-800 leading-tight mb-1">${p.name}</h4>
+                        <p class="text-[11px] text-gray-500 mb-4 line-clamp-1">${p.desc}</p>
+                        <button onclick="addToCart(${p.id})" class="w-full bg-amber-50 text-amber-800 border border-amber-200 py-2 rounded-xl text-sm font-bold hover:bg-amber-800 hover:text-white transition-colors">
+                            + Masukkan
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            const exist = cart.find(item => item.id === id);
+            if (exist) {
+                exist.qty++;
+            } else {
+                cart.push({...product, qty: 1, note: ""});
+            }
+            updateCart();
+            const btn = event.target;
+            btn.innerText = "✓ Berhasil";
+            setTimeout(() => btn.innerText = "+ Masukkan", 1000);
+        }
+
+        function updateCart() {
+            const cartItems = document.getElementById('cart-items');
+            const cartCount = document.getElementById('cart-count');
+            const cartTotal = document.getElementById('cart-total');
+            cartCount.innerText = cart.reduce((acc, curr) => acc + curr.qty, 0);
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = `<div class="text-center py-10 text-gray-400"><i class="fas fa-box-open text-4xl mb-2"></i><p>Keranjang masih kosong</p></div>`;
+                cartTotal.innerText = `Rp 0`;
+            } else {
+                let total = 0;
+                cartItems.innerHTML = cart.map(item => {
+                    total += item.price * item.qty;
+                    return `
+                        <div class="flex flex-col gap-2 bg-white border p-3 rounded-xl shadow-sm">
+                            <div class="flex gap-4 items-center">
+                                <img src="${item.img}" class="w-16 h-16 object-cover rounded-lg">
+                                <div class="flex-1">
+                                    <h5 class="font-bold text-sm text-gray-800">${item.name}</h5>
+                                    <p class="text-xs text-amber-700 font-semibold">Rp ${(item.price * item.qty).toLocaleString()}</p>
+                                    <div class="flex items-center gap-3 mt-2">
+                                        <button onclick="changeQty(${item.id}, -1)" class="w-7 h-7 bg-gray-100 rounded-full flex items-center justify-center text-gray-600 hover:bg-gray-200">-</button>
+                                        <span class="text-sm font-bold">${item.qty}</span>
+                                        <button onclick="changeQty(${item.id}, 1)" class="w-7 h-7 bg-gray-100 rounded-full flex items-center justify-center text-gray-600">+</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <input type="text" 
+                                placeholder="Contoh: Gula dikit / Tanpa es..." 
+                                class="text-[11px] border-b border-dashed border-gray-300 focus:border-amber-500 outline-none py-1 bg-transparent text-gray-600 italic"
+                                value="${item.note}"
+                                onchange="updateNote(${item.id}, this.value)">
+                        </div>
+                    `;
+                }).join('');
+                cartTotal.innerText = `Rp ${total.toLocaleString()}`;
+            }
+        }
+
+        function updateNote(id, val) {
+            const item = cart.find(i => i.id === id);
+            if (item) item.note = val;
+        }
+
+        function changeQty(id, delta) {
+            const item = cart.find(i => i.id === id);
+            item.qty += delta;
+            if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+            updateCart();
+        }
+
+        function toggleCart() {
+            document.getElementById('cart-modal').classList.toggle('hidden');
+        }
+
+        function toggleBankInfo() {
+            const method = document.getElementById('pay-method').value;
+            const info = document.getElementById('bank-info');
+            method === 'transfer' ? info.classList.remove('hidden') : info.classList.add('hidden');
+        }
+
+        function checkoutWhatsApp() {
+            const name = document.getElementById('buyer-name').value;
+            const address = document.getElementById('buyer-address').value;
+            const method = document.getElementById('pay-method').value;
+            const phoneAdmin = "6282114920148"; 
+
+            if (!name || !address || cart.length === 0) {
+                alert("Harap isi Nama, Alamat, dan pilih Menu!");
+                return;
+            }
+
+            const payLabel = method === 'transfer' ? "TRANSFER BANK" : "COD";
+            let message = `*PESANAN BARU - KOFI CAFE*\n`;
+            message += `--------------------------\n`;
+            message += `👤 *Nama:* ${name}\n`;
+            message += `📍 *Alamat:* ${address}\n`;
+            message += `💳 *Metode:* ${payLabel}\n`;
+            message += `--------------------------\n\n`;
+            message += `*Daftar Pesanan:*\n`;
+            
+            let grandTotal = 0;
+            cart.forEach((item, index) => {
+                const subtotal = item.price * item.qty;
+                message += `${index + 1}. ${item.name} (${item.qty}x) = Rp ${subtotal.toLocaleString()}\n`;
+                if(item.note) message += `   _Catatan: ${item.note}_\n`;
+                grandTotal += subtotal;
+            });
+
+            message += `\n💰 *TOTAL BAYAR: Rp ${grandTotal.toLocaleString()}*\n`;
+            message += `--------------------------\n`;
+            
+            if(method === 'transfer') message += `_NB: Saya akan mengirimkan bukti transfer._\n`;
+
+            const encodedMessage = encodeURIComponent(message);
+            window.open(`https://wa.me/${phoneAdmin}?text=${encodedMessage}`, '_blank');
+        }
+
+        renderProducts();
+    </script>
+</body>
+</html>
